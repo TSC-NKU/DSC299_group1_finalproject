@@ -92,6 +92,17 @@ sql_defect.to_sql('Defects', con, if_exists='append', index=False)
 sql_inspection.to_sql('Inspections', con, if_exists='append', index=False)
 sql_mapped.to_sql('Mapped_Defects', con, if_exists='append', index=False)
 
+# REMOVE THE ZERO's, REPLACE WITH AVG
+cur.executescript("""
+    UPDATE Coils
+    SET coil_thickness = (SELECT ROUND(AVG(coil_thickness), 3) FROM Coils WHERE coil_thickness > 0)
+    WHERE coil_thickness = 0;
+
+    UPDATE Coils
+    SET coil_weight = (SELECT ROUND(AVG(coil_weight), 1) FROM Coils WHERE coil_weight > 0)
+    WHERE coil_weight = 0;
+""")
+
 con.commit()
 con.close()
 
